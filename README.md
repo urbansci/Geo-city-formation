@@ -128,8 +128,8 @@ python codes/mae/pretrain.py \
 ### Step3: Embedding extaction
 Extract geographical embeddings using pre-trained self-supervised models:
 ```bash
-# Terrain-Water Embeddings ; See args in codes/mae/embedding_extraction.py for other types of embeddings extraction.
-python codes/mae/embedding_extraction.py \
+# Terrain-Water Embeddings ; See args in codes/mae/extract_embeddings.py for other types of embeddings extraction.
+python codes/mae/extract_embeddings.py \
     --gpu 0 \
     --batch_size 1600 \
     --workers 8 \
@@ -144,15 +144,17 @@ python codes/mae/embedding_extraction.py \
 ### Step4: Statistical analysis
 #### Section 2: Low-dimensional structure of geographical embeddings
 run `codes/statistical_analysis/qulitative_analysis/embedding_space_analysis.ipynb` to conduct dimensionality reduction using UMAP and KMeans Clustering to embeddings. 
-#### Section 3: Low-dimensional structure of geographical embeddings
-run `codes/statistical_analysis/qulitative_analysis/embedding_space_analysis.ipynb` to conduct dimensionality reduction using UMAP and KMeans Clustering to embeddings. 
+#### Section 3: Geographical preferences of cities in embedding space
+run `codes/statistical_analysis/qulitative_analysis/cities_in_emb_space.ipynb` to analyze historical cities in the embedding space. 
 
 #### Section 4: Predicting city locations
 run following command to launch XGboost training and evaluation:
 ```bash
+# -d: ['cn-pref', 'eu', 'cn-walled']
+# --feature_type: ['All_embedding', 'DEM_Water_embedding', 'Climate_embedding', 'Attribute', 'All_embedding_Agriculture']
 python codes/statistical_analysis/quantitative_analysis/city_location_prediction/base_analysis_bootstrapping.py \
-    -d cn-walled \ #['cn-pref','eu','cn-wlled']
-    --feature_type All_embedding \ #['All_embedding','DEM_water_embedding','Climate_embedding','Manual_feature']
+    -d cn-walled \
+    --feature_type All_embedding \
     --bootstrap_iterations 1000 \
     --enable_shap \
     --output_path ./results

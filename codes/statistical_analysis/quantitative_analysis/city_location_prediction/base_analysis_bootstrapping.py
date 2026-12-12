@@ -22,7 +22,7 @@ import pandas as pd
 import sys
 import argparse
 
-project_root = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(project_root)
 
 from utils import PreprocessPipeline
@@ -113,8 +113,9 @@ def main():
         
         if dataset not in ["cn-walled", "cn-pref", "eu"]:
             raise ValueError("Invalid dataset. Choose from: cn-walled, cn-pref, eu")
-        if feature_type not in ["All_embedding", "Attribute", "DEM_Water_embedding", "Climate_embedding", "All_embedding_Agriculture"]:
-            raise ValueError(f"Invalid feature type. Choose from: {list(feature_mapping.keys())}")
+        valid_features = ["All_embedding", "Attribute", "DEM_Water_embedding", "Climate_embedding", "All_embedding_Agriculture"]
+        if feature_type not in valid_features:
+            raise ValueError(f"Invalid feature type. Choose from: {valid_features}")
         
 
         # Load dataset based on argument
@@ -124,7 +125,7 @@ def main():
             combined_data = pd.read_parquet("/path/to/Chinese_walled/combined_df.parquet")
         elif dataset == "eu":
             combined_data = pd.read_parquet("/path/to/Euro/combined_df.parquet")
-            combined_data.drop(columns=['agri'], inplace=True)
+            combined_data.drop(columns=['agri'], inplace=True, errors='ignore')
         else:
             raise ValueError("Invalid dataset")
 
@@ -141,7 +142,7 @@ def main():
         
         # Model training and evaluation
         logger.info("Starting model training...")
-        configs = load_config("./configs/configs.json") # configs of all models
+        configs = load_config(os.path.join(project_root, "configs", "xgboost_configs.json")) # configs of all models
 
         # Define single model type for analysis
         model_names = [feature_type]
@@ -172,7 +173,7 @@ def main():
             bootstrapping=True,
             bootstrap_iterations=bootstrap_iterations, 
             SHAP=enable_shap,
-            configs=configs
+            configs=configs[dataset]
         )
 
         # Save results

@@ -72,33 +72,35 @@ class DataSampler:
         else:
             X_balanced, y_balanced = self.smote.fit_resample(x_train, y_train)
         
+        agri_cols = [col for col in x_train.columns if col in ('agri', 'pre', 'post', 'agri_pre1500', 'agri_post1500')]
+
         # Prepare feature combinations and split data
         combinations = {
-            "Attribute": feature_groups['attributes'],
+            "Attribute": list(feature_groups['attributes']),
+            "All_embedding": feature_groups['dem_embeddings'] + feature_groups['climate_embeddings'],
             "All embedding": feature_groups['dem_embeddings'] + feature_groups['climate_embeddings'],
-            "DEM&Water embedding": feature_groups['dem_embeddings'],
-            "Climate embedding": feature_groups['climate_embeddings'],
-            "DEM&Water attribute": feature_groups['dem_water_attributes'],
-            "Climate attribute": feature_groups['climate_attributes'],
+            "DEM_Water_embedding": list(feature_groups['dem_embeddings']),
+            "DEM&Water embedding": list(feature_groups['dem_embeddings']),
+            "Climate_embedding": list(feature_groups['climate_embeddings']),
+            "Climate embedding": list(feature_groups['climate_embeddings']),
+            "DEM&Water attribute": list(feature_groups['dem_water_attributes']),
+            "Climate attribute": list(feature_groups['climate_attributes']),
             "Terrain-Water&Clim": feature_groups['dem_embeddings'] + feature_groups['climate_embeddings'],
-            "Agriculture": ['pre', 'post']
+            "All_embedding_Agriculture": feature_groups['dem_embeddings'] + feature_groups['climate_embeddings'] + agri_cols,
         }
-
-        # Add agricultural features if available
-        if "agri" in x_train.columns:
-            combinations['All embedding'] += ['agri']
-        else:
-            cols_to_add_agri = [col for col in x_train.columns if col in ['pre', 'post']]
-            combinations['All embedding'] += cols_to_add_agri
+        if agri_cols:
+            combinations["Agriculture"] = list(agri_cols)
 
         # Add second nature features if provided
         if second_nature is not None:
-            combinations['Attribute'] += second_nature
-            combinations['All embedding'] += second_nature
-            combinations['DEM&Water embedding'] += second_nature
-            combinations['Climate attribute'] += second_nature
-            combinations['DEM&Water attribute'] += second_nature
-            combinations['Climate embedding'] += second_nature
+            for key in [
+                'Attribute', 'All_embedding', 'All embedding',
+                'DEM_Water_embedding', 'DEM&Water embedding',
+                'Climate attribute', 'DEM&Water attribute',
+                'Climate_embedding', 'Climate embedding',
+                'Terrain-Water&Clim', 'All_embedding_Agriculture',
+            ]:
+                combinations[key] = combinations[key] + second_nature
             
         balanced_data = {}
         for name, cols in combinations.items():

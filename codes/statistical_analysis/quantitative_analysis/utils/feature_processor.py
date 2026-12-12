@@ -114,16 +114,22 @@ class FeatureProcessor:
         
         # Categorize features
         dem_emb_list, clim_emb_list, attr_list, dem_water_attr_list, clim_attr_list = self.categorize_features(X)
+        agri_cols = [col for col in X.columns if col in ('agri', 'pre', 'post', 'agri_pre1500', 'agri_post1500')]
         
         # Create feature groups dictionary
         feature_groups = {
+            'dem_embeddings': dem_emb_list,
+            'climate_embeddings': clim_emb_list,
+            'attributes': attr_list,
+            'dem_water_attributes': dem_water_attr_list,
+            'climate_attributes': clim_attr_list,
             'DEM&Water embedding': dem_emb_list,
             'Climate embedding': clim_emb_list,
             'Attribute': attr_list,
             'DEM&Water attribute': dem_water_attr_list,
             'Climate attribute': clim_attr_list,
             'All embedding': dem_emb_list + clim_emb_list,
-            'All embedding&Agriculture': dem_emb_list + clim_emb_list + ['agri']
+            'All embedding&Agriculture': dem_emb_list + clim_emb_list + agri_cols
         }
         
         return X, y, feature_groups

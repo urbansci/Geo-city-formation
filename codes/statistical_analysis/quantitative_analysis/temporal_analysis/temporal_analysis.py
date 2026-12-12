@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 from dataclasses import dataclass
 import sys
-project_root = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(project_root)
 
 import ray
@@ -213,7 +213,7 @@ class RayTimeWindowAnalysis:
         self.save_dir = Path(save_dir)
         
         # XGBoost configuration
-        configs = json.load(open("./configs/configs.json"))
+        configs = json.load(open(os.path.join(project_root, "configs", "xgboost_configs.json")))
         self.model_config = configs["cn-pref"]["All_embedding"]
         
         # Initialize Ray
@@ -365,51 +365,51 @@ class RayTimeWindowAnalysis:
         
         return results
 
-   def process_window_data(self, filtered_df: pd.DataFrame, start_year: int, end_year: int) -> pd.DataFrame:
-       """Process data for specific time window by updating climate data."""
-       df = filtered_df
-       mid_year = int((start_year + end_year) / 2)
-       mid_year = mid_year - mid_year % 100
-       
-       logger.info(f"Updating climate data to year {mid_year}")
-       df = self.pipeline.data_loader.load_agri_data(df, data_type=self.data_type, year=mid_year)
-       df = self.pipeline.data_loader.load_climate_embeddings(df, data_type=self.data_type, year=mid_year)
-       self.current_climate_year = mid_year
-       return df
+    def process_window_data(self, filtered_df: pd.DataFrame, start_year: int, end_year: int) -> pd.DataFrame:
+        """Process data for specific time window by updating climate data."""
+        df = filtered_df
+        mid_year = int((start_year + end_year) / 2)
+        mid_year = mid_year - mid_year % 100
+        
+        logger.info(f"Updating climate data to year {mid_year}")
+        df = self.pipeline.data_loader.load_agri_data(df, data_type=self.data_type, year=mid_year)
+        df = self.pipeline.data_loader.load_climate_embeddings(df, data_type=self.data_type, year=mid_year)
+        self.current_climate_year = mid_year
+        return df
 
-   def save_results(self, all_results):
-       """Save experimental results to files."""
-       timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-       
-       # Separate results with and without 2nd nature
-       results_with = pd.DataFrame([r for r in all_results if r['has_2nd_nature']])
-       results_without = pd.DataFrame([r for r in all_results if not r['has_2nd_nature']])
-       
-       os.makedirs(self.save_dir / timestamp, exist_ok=True)
+    def save_results(self, all_results):
+        """Save experimental results to files."""
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        
+        # Separate results with and without 2nd nature
+        results_with = pd.DataFrame([r for r in all_results if r['has_2nd_nature']])
+        results_without = pd.DataFrame([r for r in all_results if not r['has_2nd_nature']])
+        
+        os.makedirs(self.save_dir / timestamp, exist_ok=True)
 
-       # Save results
-       results_with.to_csv(
-           self.save_dir / timestamp / "time_window_analysis_with_2nd_nature.csv",
-           index=False
-       )
-       results_without.to_csv(
-           self.save_dir / timestamp / "time_window_analysis_without_2nd_nature.csv",
-           index=False
-       )
-       
-       # Save experiment configuration
-       config = {
-           'timestamp': timestamp,
-           'window_size': self.window_size,
-           'min_samples': self.min_samples,
-           'n_repeats': self.n_repeats,
-           'step': self.step,
-           'model_config': self.model_config,
-           **self.base_settings
-       }
-       
-       with open(self.save_dir / timestamp / "experiment_config.json", 'w') as f:
-           json.dump(config, f, indent=2)
+        # Save results
+        results_with.to_csv(
+            self.save_dir / timestamp / "time_window_analysis_with_2nd_nature.csv",
+            index=False
+        )
+        results_without.to_csv(
+            self.save_dir / timestamp / "time_window_analysis_without_2nd_nature.csv",
+            index=False
+        )
+        
+        # Save experiment configuration
+        config = {
+            'timestamp': timestamp,
+            'window_size': self.window_size,
+            'min_samples': self.min_samples,
+            'n_repeats': self.n_repeats,
+            'step': self.step,
+            'model_config': self.model_config,
+            **self.base_settings
+        }
+        
+        with open(self.save_dir / timestamp / "experiment_config.json", 'w') as f:
+            json.dump(config, f, indent=2)
 
     def run_analysis(self):
         """Run complete time window analysis across all time periods."""

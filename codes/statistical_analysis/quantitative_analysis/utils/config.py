@@ -14,7 +14,8 @@ class PreprocessingConfig:
     UNDERSAMPLE_RATIO = 0.3
     COLS_TO_DROP = [
         'ID', 'geometry', 'id_1', 'is_sea', 'kmeans_clu', 
-        'Shape_Leng', 'is_city', 'mean_y', 'std_x'
+        'Shape_Leng', 'is_city', 'mean_y', 'std_x',
+        'longitude', 'latitude', 'city_centered_grids'
     ]
     COLS_OF_LABEL = ["city_id", "city", "birth", "id", "l_grid_id"]
 
@@ -26,7 +27,8 @@ class FeatureConfig:
         # Base columns to drop during preprocessing
         self.cols_to_drop = [
             'ID', 'geometry', 'id_1', 'is_sea', 'kmeans_clu',
-            'Shape_Leng', 'is_city', 'mean_y', 'std_x'
+            'Shape_Leng', 'is_city', 'mean_y', 'std_x',
+            'longitude', 'latitude', 'city_centered_grids'
         ]
         
         # Label-related columns

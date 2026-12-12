@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 from dataclasses import dataclass
 import sys
-project_root = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(project_root)
 
 # Third-party library imports
@@ -235,7 +235,7 @@ class RayTimeWindowAnalysis:
         self.save_dir = Path(save_dir)
 
         # XGBoost configuration
-        configs = json.load(open("./configs/configs.json"))
+        configs = json.load(open(os.path.join(project_root, "configs", "xgboost_configs.json")))
         self.model_config = configs["cn-pref"]["All_embedding"]
        
         # Initialize Ray

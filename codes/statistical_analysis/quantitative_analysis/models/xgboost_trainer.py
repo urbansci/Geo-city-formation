@@ -252,7 +252,7 @@ class XGBoostTrainer:
             # Pre-compute feature indices
             clim_emb_list_idx = np.array([i for i, col in enumerate(feature_columns) if col.startswith('C')])
             dem_emb_list_idx = np.array([i for i, col in enumerate(feature_columns) if col.startswith('D')])
-            agri_emb_list_idx = np.array([i for i, col in enumerate(feature_columns) if col in ['pre', 'post']])
+            agri_emb_list_idx = np.array([i for i, col in enumerate(feature_columns) if col in ['pre', 'post', 'agri', 'agri_pre1500', 'agri_post1500']])
             
             logger.info("SHAP values pre-computation completed")
             

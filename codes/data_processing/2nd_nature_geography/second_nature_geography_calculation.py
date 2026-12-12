@@ -53,7 +53,7 @@ def transform_to_projected_crs(grid_points: gpd.GeoDataFrame, city_points: gpd.G
     Returns:
         tuple: (grid_points, city_points) transformed to projected CRS
     """
-    if dataset == "China":
+    if dataset.startswith("China"):
         proj_string = '+proj=lcc +lat_1=25 +lat_2=47 +lon_0=105 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs'
     else:  # Europe
         proj_string = '+proj=lcc +lat_1=43 +lat_2=62 +lon_0=15 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs'
